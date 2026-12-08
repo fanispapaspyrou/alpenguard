@@ -18,15 +18,19 @@ export function useMotion() {
     gsap.fromTo(['.pm-sub', '.pm-bar'], { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.9, ease, delay: 0.9, stagger: 0.1, clearProps: 'transform,opacity' });
 
     // Entrances: within each section, heading → text → pictures, 70 ms apart.
-    const sections = gsap.utils.toArray<HTMLElement>('main section:not(.pm):not(.waits)');
+    // Parts of sections below the first screen start hidden, so the first thing a reader sees is the fade
+    // (never a heading that shows, vanishes, then fades back). Sections already on screen are left alone.
+    const PARTS = 'h2, .reveal, .demo-head p, .step, .limits-photo, .limits-text .lead, .faq-list';
+    const sections = gsap.utils.toArray<HTMLElement>('main section:not(.pm):not(.waits)')
+      .filter((s) => s.getBoundingClientRect().top > window.innerHeight);
+    sections.forEach((s) => gsap.set(s.querySelectorAll(PARTS), { opacity: 0, y: 24 }));
     const io = new IntersectionObserver((entries) => {
       for (const e of entries) {
         if (!e.isIntersecting) continue;
         io.unobserve(e.target);
-        const parts = e.target.querySelectorAll<HTMLElement>('h2, .reveal, .demo-head p, .step, .limits-photo, .limits-text .lead, .faq-list');
-        gsap.fromTo(parts, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.8, ease, stagger: 0.07, clearProps: 'transform,opacity' });
+        gsap.to(e.target.querySelectorAll(PARTS), { opacity: 1, y: 0, duration: 0.8, ease, stagger: 0.07, clearProps: 'transform,opacity' });
       }
-    }, { rootMargin: '0px 0px -12% 0px' });
+    }, { rootMargin: '0px 0px -8% 0px' });
     sections.forEach((s) => io.observe(s));
 
     // Scrolling belongs to the reader: the wheel and trackpad are only lightly smoothed, momentum is kept,

@@ -153,7 +153,15 @@ export function Limits() {
   return (
     <section className="limits" id="limits" aria-labelledby="limits-h">
       <figure className="limits-photo">
-        <img src={photo('a-mountaineer-skis-down-mt-francais-during')} alt="A ski mountaineer descending a steep, wind-rippled snow face above a sea of cloud" loading="lazy" width={1600} height={1067} />
+        {/* Sized and cropped to how it is shown (portrait beside the text, landscape on a phone), and decoded
+            off the main thread, so its arrival never stalls the scroll. */}
+        <picture>
+          <source media="(min-width: 701px)" sizes="(min-width: 1081px) 36vw, 40vw" width={1024} height={1280}
+            srcSet={`${photo('a-mountaineer-skis-down-mt-francais-during-p640')} 640w, ${photo('a-mountaineer-skis-down-mt-francais-during-p1024')} 1024w`} />
+          <img src={photo('a-mountaineer-skis-down-mt-francais-during-l960')} sizes="100vw"
+            srcSet={`${photo('a-mountaineer-skis-down-mt-francais-during-l960')} 960w, ${photo('a-mountaineer-skis-down-mt-francais-during')} 1920w`}
+            alt="A ski mountaineer descending a steep, wind-rippled snow face above a sea of cloud" loading="lazy" decoding="async" width={1920} height={1280} />
+        </picture>
       </figure>
       <div className="limits-text">
         <h2 id="limits-h">Limits, plainly</h2>
