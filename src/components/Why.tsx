@@ -85,7 +85,7 @@ function PencilProfile() {
 
 export function Problem() {
   const [ref, on] = useInView<HTMLElement>(0.25);
-  const [tollRef, tollOn] = useInView<HTMLDivElement>(0.4);
+  const [tollRef, tollOn] = useInView<HTMLDivElement>(0.15); // early: the number arrives with its sentence
   return (
     <section className={`night${on ? ' is-on' : ''}`} id="problem" ref={ref} aria-labelledby="problem-h">
       <div className="night-head">
@@ -144,23 +144,24 @@ export function Problem() {
   );
 }
 
-/** The numeral built from settling snow, in the same stipple as the mountain at the top of the page. */
+/** The numeral in the same stipple as the mountain at the top of the page. It is there as soon as the
+ *  sentence is: on arrival its dots only frost in where they stand (a short fade and a few pixels of
+ *  settling, under a second), then the canvas is still. Nothing falls from above and nothing keeps moving. */
 function SnowNumber({ value, run }: { value: string; run: boolean }) {
   const box = useRef<HTMLDivElement>(null);
   const cv = useRef<HTMLCanvasElement>(null);
+  const shown = useRef(false); // once frosted in, resizes redraw it still
   useEffect(() => {
     const c = cv.current, b = box.current; if (!c || !b) return;
     const ctx = c.getContext('2d')!;
-    const reduce = reducedMotion();
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    let raf = 0, alive = true, visible = true;
-    type P = { tx: number; ty: number; x0: number; y0: number; r: number; d: number; a: number; teal: boolean };
-    let pts: P[] = [], drift: { x: number; y: number; v: number; r: number }[] = [];
-    let W = 0, H = 0, t0 = 0, still: HTMLCanvasElement | null = null, settledAt = Infinity;
+    let raf = 0, alive = true;
+    type P = { x: number; y: number; r: number; d: number; a: number; teal: boolean };
+    let pts: P[] = [], W = 0, H = 0;
 
     const build = async () => {
       await document.fonts.load('300 200px Newsreader').catch(() => {});
-      if (!alive) return;
+      if (!alive) return false;
       W = b.clientWidth; H = Math.round(Math.min(W * 0.62, 460));
       c.width = W * dpr; c.height = H * dpr; c.style.height = `${H}px`;
       // Rasterise the numeral, then trim it to its real ink box so its left edge sits on the grid line.
@@ -181,55 +182,42 @@ function SnowNumber({ value, run }: { value: string; run: boolean }) {
       pts = [];
       for (let y = minY; y <= maxY; y += step) for (let x = minX; x <= maxX; x += step) {
         if (img[(y * o.width + x) * 4 + 3] < 128) continue;
-        const tx = (x - minX + (Math.random() - 0.5) * step * 0.8) * scale;
-        const ty = H - 4 - (maxY - y + (Math.random() - 0.5) * step * 0.8) * scale;
-        pts.push({ tx, ty, x0: tx + (Math.random() - 0.5) * 120, y0: -20 - Math.random() * H * 0.9, r: 0.9 + Math.random() * 1.4,
-          d: (1 - ty / H) * 0.9 + Math.random() * 0.5, a: 0.55 + Math.random() * 0.45, teal: Math.random() < 0.12 });
+        pts.push({ x: (x - minX + (Math.random() - 0.5) * step * 0.8) * scale, y: H - 4 - (maxY - y + (Math.random() - 0.5) * step * 0.8) * scale,
+          r: 0.9 + Math.random() * 1.4, d: Math.random() * 0.45, a: 0.55 + Math.random() * 0.45, teal: Math.random() < 0.12 });
       }
-      still = null; settledAt = pts.reduce((m, p) => Math.max(m, p.d), 0) + 1.45;
-      drift = Array.from({ length: 46 }, () => ({ x: Math.random() * W, y: Math.random() * H, v: 8 + Math.random() * 16, r: 0.8 + Math.random() * 1.4 }));
       b.style.setProperty('--glyph-w', `${Math.round(gw * scale)}px`);
+      return true;
     };
 
-    const ease = (k: number) => 1 - Math.pow(1 - k, 3);
-    let last = 0;
-    const draw = (t: number) => {
-      raf = requestAnimationFrame(draw);
-      if (!visible || !pts.length) return;
-      const dt = last ? Math.min(0.05, (t - last) / 1000) : 0; last = t;
+    const SETTLE = 0.5; // seconds each dot takes; with the 0.45 s spread, about a second in all
+    const draw = (el: number) => {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, W, H);
-      const el = reduce ? 99 : run ? (t0 ||= t, (t - t0) / 1000) : -1;
-      // Once every dot has landed, the numeral is still: draw it once into a buffer and reuse it, so the
-      // only per-frame work left is the handful of drifting flakes.
-      if (still && el > settledAt) { ctx.globalAlpha = 1; ctx.drawImage(still, 0, 0, W, H); }
-      else for (const p of pts) {
-        let k = el < 0 ? 0 : Math.min(1, Math.max(0, (el - p.d) / 1.4));
-        k = ease(k);
+      for (const p of pts) {
+        const k = Math.min(1, Math.max(0, (el - p.d) / SETTLE));
         if (k <= 0) continue;
-        const x = p.x0 + (p.tx - p.x0) * k + (1 - k) * Math.sin(el * 2 + p.d * 9) * 6;
-        const y = p.y0 + (p.ty - p.y0) * k;
-        ctx.globalAlpha = p.a * Math.min(1, k * 3);
+        const e = 1 - Math.pow(1 - k, 3);
+        ctx.globalAlpha = p.a * e;
         ctx.fillStyle = p.teal ? '#7cc3dc' : '#eef2f5';
-        ctx.beginPath(); ctx.arc(x, y, p.r, 0, 6.283); ctx.fill();
-      }
-      if (!still && el > settledAt) {
-        still = document.createElement('canvas'); still.width = W * dpr; still.height = H * dpr;
-        still.getContext('2d')!.drawImage(c, 0, 0);
-      }
-      if (!reduce) {
-        ctx.fillStyle = '#c9d6e1';
-        for (const f of drift) {
-          f.y += f.v * dt; f.x += Math.sin((t / 1000) * 0.7 + f.v) * 0.15;
-          if (f.y > H) { f.y = -4; f.x = Math.random() * W; }
-          ctx.globalAlpha = 0.35; ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.283); ctx.fill();
-        }
+        ctx.beginPath(); ctx.arc(p.x, p.y - (1 - e) * 6, p.r, 0, 6.283); ctx.fill();
       }
     };
-    void build().then(() => { raf = requestAnimationFrame(draw); });
-    const ro = new ResizeObserver(() => { void build(); }); ro.observe(b);
-    const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; }); io.observe(b);
-    return () => { alive = false; cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); };
+    const paint = () => {
+      if (!run) return;
+      if (shown.current || reducedMotion()) { shown.current = true; draw(99); return; }
+      const t0 = performance.now();
+      const tick = (t: number) => {
+        const el = (t - t0) / 1000;
+        draw(el);
+        if (el < 0.45 + SETTLE) raf = requestAnimationFrame(tick); else shown.current = true;
+      };
+      raf = requestAnimationFrame(tick);
+    };
+    void build().then((ok) => { if (ok) paint(); });
+    let first = true;
+    const ro = new ResizeObserver(() => { if (first) { first = false; return; } cancelAnimationFrame(raf); void build().then((ok) => { if (ok && shown.current) draw(99); }); });
+    ro.observe(b);
+    return () => { alive = false; cancelAnimationFrame(raf); ro.disconnect(); };
   }, [value, run]);
   return <div className="snow-num" ref={box}><canvas ref={cv} aria-hidden="true" /></div>;
 }

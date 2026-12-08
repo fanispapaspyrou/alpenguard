@@ -176,7 +176,7 @@ p { margin: 0; text-wrap: pretty; }
 .footer-top { display: flex; justify-content: space-between; align-items: end; gap: 32px; flex-wrap: wrap; }
 .footer-sign { font-size: var(--step-head); font-weight: 300; letter-spacing: -0.035em; line-height: 1; }
 .footer .btn { background: #fff; color: var(--ink); }
-.footer-cols { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; font-family: var(--ui); font-size: 0.9375rem; line-height: 1.6; }
+.footer-cols { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; font-family: var(--ui); font-size: 1rem; line-height: 1.6; }
 .footer-cols > div:first-child { grid-column: 1 / span 5; max-width: 40ch; }
 .footer-cols > div:nth-child(2) { grid-column: 7 / span 3; }
 .footer-cols nav { grid-column: 10 / -1; display: grid; gap: 6px; align-content: start; }
@@ -267,11 +267,11 @@ p { margin: 0; text-wrap: pretty; }
 .step-value { font-size: 0.9375rem; color: var(--muted); }
 .step-value b { color: var(--ink); font-weight: 500; }
 .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-.hint { font-size: 0.875rem; color: var(--muted); line-height: 1.45; }
+.hint { font-size: 1rem; color: var(--muted); line-height: 1.45; }
 .error { font-size: 0.875rem; color: #a3271b; }
 .field { display: flex; flex-direction: column; gap: 6px; font-size: 0.875rem; color: var(--muted); }
 .field input, .field textarea { font: inherit; font-size: 1rem; color: var(--ink); background: var(--bg); border: 1px solid var(--ui-line); border-radius: 4px; padding: 10px 12px; resize: vertical; caret-color: var(--accent); }
-.field input:focus, .field textarea:focus { outline: none; border-color: var(--accent); }
+.field input:focus-visible, .field textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-color: var(--accent); }
 .parsed dl { margin: 0 0 8px; display: grid; grid-template-columns: repeat(4, auto); gap: 8px 16px; }
 .parsed dt, .mini-dl dt { font-size: 0.75rem; color: var(--muted); }
 .parsed dd, .mini-dl dd { margin: 0; font-weight: 500; }
@@ -393,7 +393,7 @@ p { margin: 0; text-wrap: pretty; }
 .compare-head { grid-column: 1 / span 4; display: grid; gap: 20px; align-content: start; }
 .compare h2 { font-size: clamp(2.5rem, 1.5rem + 2.6vw, 4rem); }
 .compare-lead { font-size: var(--step-body); color: var(--muted); max-width: 30ch; }
-.cov-key { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 20px; font-family: var(--ui); font-size: 0.8125rem; color: var(--muted); }
+.cov-key { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 20px; font-family: var(--ui); font-size: 0.875rem; color: var(--muted); }
 .cov-key li { display: flex; align-items: center; gap: 8px; }
 .cov-key .seg { width: 22px; height: 12px; transform: none; }
 
@@ -579,7 +579,7 @@ p { margin: 0; text-wrap: pretty; }
 .obj-bulletin .rose-seg.on { fill: #ff9900; }
 .obj-bulletin .rose-n { fill: #1c2228; }
 .b-text { font-size: 0.875rem; line-height: 1.45; }
-.b-foot { font-size: 0.75rem; color: #6b747d; margin-top: 14px; }
+.b-foot { font-size: 0.75rem; color: #59616a; margin-top: 14px; }
 
 /* 2 — your notes: squared paper, pencil, handwriting */
 .obj-notes {
@@ -601,7 +601,7 @@ p { margin: 0; text-wrap: pretty; }
 /* 3 — a forum post, with two more reports in other languages underneath */
 .obj-post { --r: -0.7deg; grid-column: 9 / -1; grid-row: 1; margin-top: 76px; margin-left: -40px; }
 .post-behind { position: absolute; inset: 0; z-index: 0; }
-.post-behind p { position: absolute; left: 0; right: 0; background: #e6ebef; color: #6a7580; font-family: var(--ui); font-size: 0.8125rem; padding: 10px 16px; }
+.post-behind p { position: absolute; left: 0; right: 0; background: #e6ebef; color: var(--muted); font-family: var(--ui); font-size: 0.8125rem; padding: 10px 16px; }
 .post-behind p:nth-child(1) { top: -34px; transform: rotate(2.2deg) translateX(14px); }
 .post-behind p:nth-child(2) { top: -62px; transform: rotate(-1.4deg) translateX(-6px); background: #dde3e8; }
 .post { position: relative; z-index: 1; background: #ffffff; color: #1c2228; padding: 20px 22px 18px; font-family: var(--ui); }
@@ -653,7 +653,8 @@ p { margin: 0; text-wrap: pretty; }
   /* taste-skill-ignore: a form field's own baseline */
 }
 .demo .field textarea { font-family: var(--serif); font-size: 1.1875rem; line-height: 1.45; resize: none; }
-.demo .field input:focus, .demo .field textarea:focus { border-bottom-color: var(--accent); }
+/* Focus on an underlined field: the line turns accent and doubles in weight (shadow, so nothing shifts). */
+.demo .field input:focus-visible, .demo .field textarea:focus-visible { outline: none; border-bottom-color: var(--accent); box-shadow: 0 1.5px 0 var(--accent); }
 .demo .btn-ghost { background: none; min-height: 44px; padding: 0; font-size: 0.9375rem; text-decoration: underline; text-decoration-color: rgba(11, 23, 34, 0.3); text-underline-offset: 4px; }
 .demo .btn-ghost + .btn-ghost { margin-left: 18px; }
 @media (hover: hover) and (pointer: fine) { .demo .btn-ghost:hover { background: none; text-decoration-color: var(--accent); color: var(--accent); } }

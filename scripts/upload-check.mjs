@@ -1,6 +1,6 @@
 // Dev check: uploads GPX files through the real file input and runs the full analysis in headless Chromium.
 // usage: node scripts/upload-check.mjs <out-dir> <file.gpx> [...]
-import { Browser, sleep } from '../../.claude/skills/design-taste-frontend/scripts/lib/cdp.mjs';
+import { Browser, sleep } from '../../../../.claude/skills/design-taste-frontend/scripts/lib/cdp.mjs';
 const [out, ...files] = process.argv.slice(2);
 const b = await Browser.launch({ extraArgs: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader', '--ignore-gpu-blocklist'] });
 try {

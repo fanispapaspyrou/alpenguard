@@ -1,5 +1,5 @@
 // Dev helper: screenshots the opening scene at each beat. usage: node scripts/beats.mjs <url> <out-prefix> <width>
-import { Browser, sleep } from '../../.claude/skills/design-taste-frontend/scripts/lib/cdp.mjs';
+import { Browser, sleep } from '../../../../.claude/skills/design-taste-frontend/scripts/lib/cdp.mjs';
 const [url, out, w = '1440'] = process.argv.slice(2);
 const b = await Browser.launch({ extraArgs: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader', '--ignore-gpu-blocklist'] });
 try {

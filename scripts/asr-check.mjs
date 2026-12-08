@@ -1,5 +1,5 @@
 // Dev check: runs the on-device speech worker on public/__voice-test.wav in headless Chromium.
-import { Browser, sleep } from '../../.claude/skills/design-taste-frontend/scripts/lib/cdp.mjs';
+import { Browser, sleep } from '../../../../.claude/skills/design-taste-frontend/scripts/lib/cdp.mjs';
 const b = await Browser.launch();
 try {
   const p = await b.newPage({ width: 800, height: 600 });

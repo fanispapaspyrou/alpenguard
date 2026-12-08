@@ -1,6 +1,6 @@
 // Dev helper: viewport screenshots of a page in headless Chromium (the taste skill's CDP driver).
 // usage: node scripts/shoot.mjs <url> <out-prefix> <widths> <waitMs> "<sel1>|<sel2>|..." ["js before shots"]
-import { Browser, sleep } from '../../.claude/skills/design-taste-frontend/scripts/lib/cdp.mjs';
+import { Browser, sleep } from '../../../../.claude/skills/design-taste-frontend/scripts/lib/cdp.mjs';
 const [url, out, widths = '1440,390', wait = '8000', sels = 'body', pre] = process.argv.slice(2);
 const b = await Browser.launch({ extraArgs: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader', '--ignore-gpu-blocklist'] });
 try {
