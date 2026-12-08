@@ -50,6 +50,12 @@ export function useMotion() {
       const target = document.querySelector(a.getAttribute('href')!);
       if (!target) return;
       e.preventDefault();
+      // Do what native hash navigation would: put the link in the URL and move focus to the target, so a
+      // keyboard user (the skip link) continues from there. The page itself is moved by the glide below.
+      const href = a.getAttribute('href')!;
+      if (location.hash !== href) history.pushState(null, '', href);
+      if (!(target as HTMLElement).matches('a, button, input, select, textarea, [tabindex]')) target.setAttribute('tabindex', '-1');
+      (target as HTMLElement).focus({ preventScroll: true });
       lenis.resize(); // the sample tour grows the page as it loads; a stale limit would stop the jump short
       scrollState.stepping = true;
       const land = () => { scrollState.stepping = false; window.clearTimeout(safety); };

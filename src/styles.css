@@ -42,6 +42,8 @@ body {
 img { display: block; max-width: 100%; height: auto; }
 a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+/* A section focused by an in-page link is a landing point, not a control: no ring around it. */
+[tabindex="-1"]:focus { outline: none; }
 h1, h2, h3 { font-weight: 400; margin: 0; text-wrap: balance; }
 h2 { font-size: var(--step-head); line-height: 1; letter-spacing: -0.035em; font-weight: 300; }
 h3 { letter-spacing: -0.02em; }

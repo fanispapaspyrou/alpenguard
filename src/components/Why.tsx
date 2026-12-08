@@ -215,7 +215,14 @@ function SnowNumber({ value, run }: { value: string; run: boolean }) {
     };
     void build().then((ok) => { if (ok) paint(); });
     let first = true;
-    const ro = new ResizeObserver(() => { if (first) { first = false; return; } cancelAnimationFrame(raf); void build().then((ok) => { if (ok && shown.current) draw(99); }); });
+    // Only a change of width needs a rebuild (our own canvas height change also resizes the box). A rebuild
+    // clears the canvas, so redraw it still if it was shown, or start the frost-in again if it was mid-way.
+    const ro = new ResizeObserver(() => {
+      if (first) { first = false; return; }
+      if (b.clientWidth === W) return;
+      cancelAnimationFrame(raf);
+      void build().then((ok) => { if (!ok) return; if (shown.current) draw(99); else paint(); });
+    });
     ro.observe(b);
     return () => { alive = false; cancelAnimationFrame(raf); ro.disconnect(); };
   }, [value, run]);
