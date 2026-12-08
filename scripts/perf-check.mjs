@@ -1,6 +1,6 @@
 // Dev check: at each chapter, how much main-thread work a second of idle costs (scripting, layout, paint).
 // Usage: node scripts/perf-check.mjs 1470x830@2 [cpuSlowdown]
-import { Browser, sleep } from '../../.claude/skills/design-taste-frontend/scripts/lib/cdp.mjs';
+import { Browser, sleep } from '../../../../.claude/skills/design-taste-frontend/scripts/lib/cdp.mjs';
 const [size, dprS] = (process.argv[2] ?? '1470x830@2').split('@');
 const [W, H] = size.split('x').map(Number), dpr = +(dprS ?? 1), slow = +(process.argv[3] ?? 1);
 const b = await Browser.launch({ extraArgs: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader'] });
