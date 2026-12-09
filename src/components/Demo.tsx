@@ -11,26 +11,7 @@ import { evaluate, alertTime, GRACE_MINUTES, RULES, DANGER_NAME, type Evaluation
 import { computeProfile } from '../lib/analyse';
 import { interpretPlan, type PlanResult } from '../lib/interpret';
 import type { ProfilePoint } from '../lib/terrain-math';
-
-interface RouteIn { name: string; coords: number[][]; sample: boolean; eles?: (number | null)[] }
-type TourState = 'idle' | 'active' | 'sent' | 'closed';
-const CONTACTS = [{ name: 'Eleni', relation: 'sister' }, { name: 'Kostas', relation: 'club friend' }];
-const toMin = (t: string) => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
-const hhmm = (m: number) => `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(Math.floor(m % 60)).padStart(2, '0')}`;
-
-
-function buildGpx(route: RouteIn, ev: Evaluation) {
-  const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
-  const wpt = [
-    ...ev.flags.map((f) => `  <wpt lat="${f.center[1]}" lon="${f.center[0]}"><name>FLAG km ${km(f.from)}</name><desc>${esc(`Up to ${Math.round(f.maxSlope)} deg, ${f.aspect}. Bulletin danger ${f.bulletin.danger}, ${f.bulletin.problem}. ${f.agree}/3 signals.`)}</desc></wpt>`),
-    ...ev.noted.map((n) => `  <wpt lat="${n.coords[0][1]}" lon="${n.coords[0][0]}"><name>STEEP km ${km(n.from)}</name><desc>Up to ${Math.round(n.maxSlope)} deg, ${n.aspect}. Not named in the bulletin.</desc></wpt>`),
-  ].join('\n');
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="AlpenGuard demo" xmlns="http://www.topografix.com/GPX/1/1">\n${wpt}\n  <trk><name>${esc(route.name)}</name><trkseg>\n${route.coords.map((c) => `    <trkpt lat="${c[1]}" lon="${c[0]}"/>`).join('\n')}\n  </trkseg></trk>\n</gpx>\n`;
-}
-
-const DIRS: Record<string, string> = { N: 'north', NE: 'north-east', E: 'east', SE: 'south-east', S: 'south', SW: 'south-west', W: 'west', NW: 'north-west' };
-const dirName = (a: string) => DIRS[a] ?? a;
-const listOf = (xs: string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}`);
+import { CONTACTS, toMin, hhmm, dirName, listOf, downloadGpx, type RouteIn, type TourState } from '../lib/tour';
 
 /** Why a stretch is flagged, as three plain lines: what the terrain says, what the bulletin says, what climbers said. */
 function Findings({ flag }: { flag: Flag }) {
@@ -161,12 +142,7 @@ export function Demo() {
 
   function startTour() { setClock(toMin(depart) - 5); setTour('active'); setRunning(true); setClosedAt(''); }
   function checkIn() { setWasLate(tour === 'sent'); setClosedAt(hhmm(clock)); setTour('closed'); setRunning(false); }
-  function download() {
-    if (!analysis) return;
-    const url = URL.createObjectURL(new Blob([buildGpx(route, analysis.ev)], { type: 'application/gpx+xml' }));
-    const a = document.createElement('a'); a.href = url; a.download = `${route.name.replace(/\W+/g, '-').toLowerCase()}-alpenguard.gpx`; a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  }
+  function download() { if (analysis) downloadGpx(route, analysis.ev); }
 
   const ev = analysis?.ev;
   const nearReports = useMemo(() => reportsNear(route.coords), [route.coords]);
@@ -181,7 +157,7 @@ export function Demo() {
     <section className="demo" id="demo" aria-labelledby="demo-h">
       <div className="demo-head">
         <h2 id="demo-h">Run the sample tour</h2>
-        <p>A real route on real terrain in the Beaufortain, French Alps. The bulletin, the climber reports and the AI's answers are test data, and nothing is sent anywhere.</p>
+        <p>A real route on real terrain in the Beaufortain, French Alps. The bulletin, the climber reports and the AI's answers are test data, and nothing is sent anywhere. <a className="textlink" href="/app/">Open the full route planner</a></p>
       </div>
 
       <div className="demo-grid">

@@ -184,12 +184,12 @@ export function Footer() {
     <footer className="footer">
       <div className="footer-top">
         <p className="footer-sign">Go well. Come back.</p>
-        <a className="btn" href="#demo">Run the sample tour</a>
+        <a className="btn" href="/app/">Open the planner</a>
       </div>
       <div className="footer-cols">
         <div><p className="footer-k">AlpenGuard</p><p>A student prototype. Test data except the terrain. Not for use on a real tour.</p></div>
-        <div><p className="footer-k">Made by</p><p>Fanis Papaspyrou<br />Anastasis Skourtis<br />Ioannis Manis<br />Christos Gkotzamanis</p></div>
-        <nav aria-label="Footer"><p className="footer-k">On this page</p><a href="#top">The mountain</a><a href="#demo">Sample tour</a><a href="#rules">Rules</a><a href="#limits">Limits</a></nav>
+        <div><p className="footer-k">Made by</p><p>Fanis Papaspyrou</p></div>
+        <nav aria-label="Footer"><p className="footer-k">On this page</p><a href="#top">The mountain</a><a href="#demo">Sample tour</a><a href="/app/">Route planner</a><a href="#rules">Rules</a><a href="#limits">Limits</a></nav>
       </div>
       <p className="footer-credits">
         Photographs: {credits.map((c, i) => <span key={c.ref}>{i ? ' · ' : ''}<a href={c.page} target="_blank" rel="noreferrer">{c.creator}</a> ({c.license})</span>)}. Elevation: Mapzen Terrain Tiles on AWS. Map: MapLibre.

@@ -32,7 +32,7 @@ A student prototype by Fanis Papaspyrou, Anastasis Skourtis, Ioannis Manis and C
 
 ```bash
 npm install
-npm run dev        # http://localhost:5173
+npm run dev        # landing page at http://localhost:5173, route planner at /app/
 npm test           # rules engine and terrain math
 npm run build      # static site in dist/
 ```

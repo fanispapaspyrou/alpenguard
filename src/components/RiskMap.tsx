@@ -9,11 +9,13 @@ import type { Evaluation, Report } from '../lib/rules';
 import { routePoints, type RoutePoint } from '../lib/route-points';
 import { scrollState } from '../lib/motion';
 
-export interface RiskMapHandle { focusFlag: (id: string) => void; overview: () => void; resize: () => void }
+export interface RiskMapHandle { focusFlag: (id: string) => void; focusStretch: (coords: number[][]) => void; overview: () => void; resize: () => void }
 interface Props {
   points?: RoutePoint[];
   route: number[][];
   alternative?: number[][] | null;
+  /** One stretch lit under the route: the roadbook row being read. */
+  highlight?: number[][] | null;
   evaluation?: Evaluation | null;
   reports?: Report[];
   selected?: string | null;
@@ -25,6 +27,8 @@ interface Props {
   orbit?: boolean;
   className?: string;
   label?: string;
+  /** Called once the map has loaded and can take camera moves. */
+  onReady?: () => void;
 }
 
 let dem: InstanceType<typeof mlcontour.DemSource> | null = null;
@@ -64,6 +68,7 @@ function style(): maplibregl.StyleSpecification {
       },
       route: { type: 'geojson', data: fc([]) },
       alt: { type: 'geojson', data: fc([]) },
+      hl: { type: 'geojson', data: fc([]) },
       flags: { type: 'geojson', data: fc([]) },
       noted: { type: 'geojson', data: fc([]) },
     },
@@ -74,7 +79,8 @@ function style(): maplibregl.StyleSpecification {
       { id: 'contour-minor', type: 'line', source: 'contours', 'source-layer': 'contours', filter: ['==', ['get', 'level'], 0], paint: { 'line-color': '#2f4a63', 'line-opacity': 0.16, 'line-width': 0.6 } },
       { id: 'contour-major', type: 'line', source: 'contours', 'source-layer': 'contours', filter: ['>', ['get', 'level'], 0], paint: { 'line-color': '#2f4a63', 'line-opacity': 0.32, 'line-width': 1 } },
       { id: 'slope', type: 'raster', source: 'slope', paint: { 'raster-opacity': 0.42, 'raster-resampling': 'linear' } },
-      { id: 'alt-line', type: 'line', source: 'alt', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#1f6f8b', 'line-width': 3.5, 'line-dasharray': [1.4, 1.6] } },
+      { id: 'alt-line', type: 'line', source: 'alt', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#4a5866', 'line-width': 3.5, 'line-dasharray': [1.4, 1.6] } },
+      { id: 'hl-band', type: 'line', source: 'hl', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#1f6f8b', 'line-width': 24, 'line-opacity': 0.55, 'line-blur': 2 } },
       { id: 'route-casing', type: 'line', source: 'route', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#ffffff', 'line-width': 8, 'line-opacity': 0.9 } },
       { id: 'route-line', type: 'line', source: 'route', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#0b1722', 'line-width': 3.5 } },
       { id: 'noted-line', type: 'line', source: 'noted', layout: { 'line-cap': 'round' }, paint: { 'line-color': '#b8860b', 'line-width': 5, 'line-dasharray': [0.6, 1.2] } },
@@ -89,7 +95,7 @@ function style(): maplibregl.StyleSpecification {
 function el(cls: string, html: string) { const d = document.createElement('div'); d.className = cls; d.innerHTML = html; return d; }
 
 export const RiskMap = forwardRef<RiskMapHandle, Props>(function RiskMap(
-  { route, points, alternative, evaluation, reports = [], selected, onSelectFlag, mode, camera, showSlope = true, imagery = false, orbit = false, className, label }, ref,
+  { route, points, alternative, highlight, evaluation, reports = [], selected, onSelectFlag, mode, camera, showSlope = true, imagery = false, orbit = false, className, label, onReady }, ref,
 ) {
   const box = useRef<HTMLDivElement>(null);
   const map = useRef<maplibregl.Map | null>(null);
@@ -104,6 +110,8 @@ export const RiskMap = forwardRef<RiskMapHandle, Props>(function RiskMap(
   selectRef.current = onSelectFlag;
   const evalRef = useRef(evaluation);
   evalRef.current = evaluation;
+  const readyRef = useRef(onReady);
+  readyRef.current = onReady;
 
   const overview = () => {
     const m = map.current; if (!m) return;
@@ -114,7 +122,11 @@ export const RiskMap = forwardRef<RiskMapHandle, Props>(function RiskMap(
     if (!m || !f) return;
     m.flyTo({ center: f.center, zoom: 14.1, pitch: 60, bearing: 128, duration: reduced() ? 0 : 2200, essential: true });
   };
-  useImperativeHandle(ref, () => ({ focusFlag, overview, resize: () => map.current?.resize() }));
+  const focusStretch = (coords: number[][]) => {
+    const m = map.current; if (!m || coords.length < 2) return;
+    m.fitBounds(bounds(coords), { padding: 140, maxZoom: 14.6, pitch: 60, bearing: m.getBearing(), duration: reduced() ? 0 : 1200, essential: true });
+  };
+  useImperativeHandle(ref, () => ({ focusFlag, focusStretch, overview, resize: () => map.current?.resize() }));
 
   // Create the map once it is near the viewport, so it never competes with the first screen.
   const [near, setNear] = useState(false);
@@ -150,6 +162,7 @@ export const RiskMap = forwardRef<RiskMapHandle, Props>(function RiskMap(
       m.setTerrain({ source: 'terrain', exaggeration: 1.25 });
       m.getContainer().dataset.ready = '1';
       setReady(true);
+      requestAnimationFrame(() => readyRef.current?.());
       // Fade in once the first view is complete (or after a few seconds on a slow connection).
       // Fade in once the ground itself is drawn (terrain and shading); the slope colours and contours can
       // fill in on top. On a slow connection, show what there is after 2.5 s.
@@ -225,6 +238,12 @@ export const RiskMap = forwardRef<RiskMapHandle, Props>(function RiskMap(
       add(r.point, n);
     }
   }, [ready, route, points, alternative, evaluation, reports, selected]);
+
+  // The lit stretch changes on every hover, so it has its own source and never rebuilds the markers.
+  useEffect(() => {
+    const m = map.current; if (!m || !ready) return;
+    (m.getSource('hl') as maplibregl.GeoJSONSource).setData(fc(highlight && highlight.length > 1 ? [line(highlight)] : []));
+  }, [ready, highlight]);
 
   useEffect(() => {
     const m = map.current; if (!m || !ready) return;

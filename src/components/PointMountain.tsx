@@ -350,7 +350,7 @@ export function PointMountain() {
             <a href="#rules">Rules</a>
             <a href="#limits">Limits</a>
           </nav>
-          <a className="btn btn-small" href="#demo">Try the sample tour</a>
+          <a className="btn btn-small" href="/app/">Open the planner</a>
         </header>
 
         <div className={`pm-title${beat > 0 ? ' is-away' : ''}`}>
