@@ -40,7 +40,7 @@ Other tools each cover one piece (White Risk, Skitourenguru, Strata: bulletin an
   3. Every flag shows its source: which bulletin, which report, how many hours old.
   4. The alert goes to the user's contacts, not directly to rescue services. They decide whether to call 112.
 - Route and location data are personal data. They are kept only for the duration of the tour and deleted after return.
-- Made by: Fanis Papaspyrou, Anastasis Skourtis, Ioannis Manis, Christos Gkotzamanis (student prototype).
+- Made by: Fanis Papaspyrou (student prototype).
 
 ## Evidence on Hand
 - Source document: `/Users/pfanis/Documents/Exercises+Projects/introtocs_project/AlpenGuard.pdf` (+ .docx), with a flow diagram, a scenario map and an architecture diagram.
