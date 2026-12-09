@@ -32,6 +32,8 @@ const lengthOf = (coords: number[][]) => coords.reduce((s, c, i) => (i ? s + hav
 
 /** What the bulletin names, for the conditions line and for explaining a steep row. */
 const PROBLEM = BULLETIN.avalancheProblems[0];
+/** Every avalanche problem, reduced to what the rule compares, for the roadbook's rule marks. */
+const PROBLEMS = BULLETIN.avalancheProblems.map((p) => ({ aspects: p.aspects, above: p.elevation?.lowerBound ? +p.elevation.lowerBound : undefined, below: p.elevation?.upperBound ? +p.elevation.upperBound : undefined }));
 const NAMED = { aspects: PROBLEM?.aspects ?? [], above: PROBLEM?.elevation?.lowerBound ? +PROBLEM.elevation.lowerBound : undefined };
 const TOP_RATING = BULLETIN.dangerRatings.reduce((a, b) => (dangerLevel(b.mainValue) > dangerLevel(a.mainValue) ? b : a));
 const OTHER_RATINGS = BULLETIN.dangerRatings.filter((r) => r !== TOP_RATING);
@@ -60,7 +62,7 @@ export function Planner() {
   const pendingFocus = useRef<RoadbookRow | null>(null);
 
   const ev = analysis?.ev ?? null;
-  const rows = useMemo(() => (analysis ? buildRoadbook(analysis.profile, analysis.ev) : []), [analysis]);
+  const rows = useMemo(() => (analysis ? buildRoadbook(analysis.profile, analysis.ev, PROBLEMS) : []), [analysis]);
   const nearReports = useMemo(() => reportsNear(route.coords), [route.coords]);
   const routeLength = useMemo(() => lengthOf(route.coords), [route.coords]);
   const samples = Math.max(2, Math.round(routeLength / 25) + 1);
@@ -99,7 +101,7 @@ export function Planner() {
       setStatus('done');
       const first = result.flags[0];
       if (first) {
-        const row = buildRoadbook(profile, result).find((r) => r.flagId === first.id) ?? null;
+        const row = buildRoadbook(profile, result, PROBLEMS).find((r) => r.flagId === first.id) ?? null;
         setSelected(row?.key ?? null); setOpen(row?.key ?? null);
         if (row) setTimeout(() => focusOnMap(row), 250);
       }
@@ -229,6 +231,7 @@ export function Planner() {
               <div className="pl-result">
                 <p className="pl-verdict" aria-live="polite">{verdict}</p>
                 <p className="p-hint">No flag doesn’t mean safe. It means the rules found nothing to say.</p>
+                <p className="pl-key" aria-hidden="true"><span className="marks"><i className="on" /><i /><i /></span> Rule marks: {RULES.slopeMin}° or steeper · an aspect the bulletin names · a height it names. All three over at least two points in a row is a flag.</p>
                 <Roadbook rows={rows} ev={ev} named={NAMED} selected={selected} open={open} reveal={reveal} onSelect={select} onHover={setHover} />
                 {analysis?.alt && (
                   <div className="pl-aside">

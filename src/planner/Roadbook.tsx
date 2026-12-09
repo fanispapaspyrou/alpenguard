@@ -4,7 +4,7 @@ import { RULES, DANGER_NAME, type Evaluation, type Flag } from '../lib/rules';
 import { SLOPE_BANDS } from '../lib/slope-bands';
 import { dirName, listOf } from '../lib/tour';
 import { fmt, hrs, langName, problemName } from '../components/fragments';
-import type { RoadbookRow } from './roadbook-rows';
+import type { Met, RoadbookRow } from './roadbook-rows';
 import { IconCheck, IconDash, IconFace, IconChevron } from './icons';
 
 const km = (m: number) => (m / 1000).toFixed(2);
@@ -23,6 +23,18 @@ function SlopeCell({ slope }: { slope: number }) {
         <i style={{ transform: `scaleX(${Math.min(slope, SLOPE_SCALE) / SLOPE_SCALE})`, ...(c ? { background: c } : {}) }} />
         <b style={{ left: `${(RULES.slopeMin / SLOPE_SCALE) * 100}%` }} />
       </span>
+    </span>
+  );
+}
+
+const CONDITIONS: [keyof Met, string][] = [['steep', `${RULES.slopeMin}° or steeper`], ['aspect', 'faces an aspect the bulletin names'], ['height', 'at a height the bulletin names']];
+
+/** The rule's three conditions as three marks, filled where one point in the row meets them together. */
+function RuleMarks({ met, flagged }: { met: Met; flagged: boolean }) {
+  const said = CONDITIONS.map(([k, t]) => `${met[k] ? '' : 'not '}${t}`).join('; ');
+  return (
+    <span className={`marks${flagged ? ' is-flag' : ''}`} role="img" aria-label={`Rule: ${said}`} title={`Rule: ${said}`}>
+      {CONDITIONS.map(([k]) => <i key={k} className={met[k] ? 'on' : undefined} />)}
     </span>
   );
 }
@@ -95,9 +107,9 @@ export function Roadbook({ rows, ev, named, selected, open, reveal, onSelect, on
 
   return (
     <table className="rb">
-      <caption className="sr-only">Roadbook: the route in stretches, with the steepest slope in each and whether it is flagged.</caption>
+      <caption className="sr-only">Roadbook: the route in stretches, with the steepest slope in each, which of the rule’s conditions it meets, and whether it is flagged.</caption>
       <thead>
-        <tr><th scope="col">km</th><th scope="col">Height<span className="rb-unit">, m</span></th><th scope="col">Steepest</th><th scope="col">Faces</th><th scope="col"><span className="sr-only">Status</span></th></tr>
+        <tr><th scope="col">km</th><th scope="col">Height<span className="rb-unit">, m</span></th><th scope="col">Steepest</th><th scope="col">Faces</th><th scope="col">Rule</th><th scope="col"><span className="sr-only">Status</span></th></tr>
       </thead>
       <tbody>
         {rows.map((r) => {
@@ -123,14 +135,16 @@ export function Roadbook({ rows, ev, named, selected, open, reveal, onSelect, on
                 <td className="rb-num"><span className="rb-from">{fmt(r.elevFrom)}<span className="rb-arrow">→</span></span>{fmt(r.elevTo)}</td>
                 <td><SlopeCell slope={r.maxSlope} /></td>
                 <td className="rb-face" title={`Faces ${dirName(r.aspect)}`}><IconFace aspect={r.aspect} /><span className="rb-face-code">{r.aspect}</span></td>
+                <td className="rb-rule"><RuleMarks met={r.met} flagged={r.kind === 'flag'} /></td>
                 <td className="rb-status">
+                  {r.kind !== 'flag' && r.met.steep && r.met.aspect && r.met.height && <span className="tag tag-short" title="All three meet at one point only. A flag needs them over at least two points in a row.">One point</span>}
                   {r.kind === 'flag' && flag && <span className="tag tag-flag"><b className={`lvl lvl-${flag.bulletin.danger}`}>{flag.bulletin.danger}</b>Flagged</span>}
                   {r.kind === 'steep' && <span className="tag tag-steep">Steep</span>}
                 </td>
               </tr>
               {expandable && isOpen && (
                 <tr className={`rb-detail is-${r.kind}`} id={`ev-${r.key}`}>
-                  <td colSpan={5}>
+                  <td colSpan={6}>
                     {flag ? <Evidence flag={flag} /> : (
                       <p className="rb-steep-note">
                         Up to {Math.round(r.maxSlope)}° facing {dirName(r.aspect)}, {fmt(r.elevMin)}–{fmt(r.elevMax)} m. The bulletin names {listOf(named.aspects.map(dirName))} slopes{named.above != null ? ` above ${fmt(named.above)} m` : ''}, and this stretch is outside them, so the rules stay quiet. It is still steep.

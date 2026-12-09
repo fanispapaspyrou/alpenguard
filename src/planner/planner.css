@@ -52,7 +52,7 @@ body.is-planner input, body.is-planner textarea { caret-color: var(--accent); }
 .src-cached { color: var(--muted); box-shadow: inset 0 0 0 1px var(--surface-2); background: var(--paper); }
 
 /* EAWS level box: number, name next to it, the scale's own colour. Never colour alone. */
-.lvl { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: var(--p-radius); font-weight: 700; font-size: var(--t-xs); color: var(--ink); }
+.lvl { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: var(--p-radius); font-weight: 600; font-size: var(--t-xs); color: var(--ink); }
 .lvl-1 { background: var(--eaws-1); } .lvl-2 { background: var(--eaws-2); } .lvl-3 { background: var(--eaws-3); }
 .lvl-4 { background: var(--eaws-4); color: var(--on-dark); } .lvl-5 { background: var(--eaws-5); color: var(--on-dark); }
 .ev-danger { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
@@ -159,6 +159,14 @@ body.is-planner input, body.is-planner textarea { caret-color: var(--accent); }
 .rb-face { white-space: nowrap; }
 .rb-face .ic-face { vertical-align: -3px; margin-right: 4px; color: var(--muted); }
 .rb-status { text-align: right; padding-right: 6px; }
+.rb-rule { width: 3.25rem; }
+.marks { display: inline-flex; gap: 3px; vertical-align: middle; }
+.marks i { width: 8px; height: 8px; border-radius: 1px; box-shadow: inset 0 0 0 1px var(--neutral-bar); }
+.marks i.on { background: var(--ink); box-shadow: none; }
+.marks.is-flag i.on { background: var(--flag); }
+.pl-key { font-size: var(--t-base); color: var(--muted); line-height: 1.5; }
+.pl-key .marks { margin-right: 6px; vertical-align: 0; }
+.tag-short { color: var(--muted); font-weight: 500; cursor: help; }
 .tag { display: inline-flex; align-items: center; gap: 6px; font-size: var(--t-xs); font-weight: 600; white-space: nowrap; }
 .tag-flag { color: var(--flag-ink); }
 .tag-steep { color: var(--steep-ink); padding: 1px 6px; box-shadow: inset 0 0 0 1px currentColor; border-radius: var(--p-radius); }
@@ -269,12 +277,12 @@ body.is-planner input, body.is-planner textarea { caret-color: var(--accent); }
   .pl-route-head { flex-direction: column; }
   .pl-sources li { grid-template-columns: 84px minmax(0, 1fr); }
   .pl-sources li > span:last-child { grid-column: 2; }
-  .rb-from, .rb-unit, .rb-face-code { display: none; }
+  .rb-from, .rb-unit, .rb-face-code, .rb-to { display: none; }
   /* The toolbar must stay clear of the zoom controls: the way-round key lives in the roadbook's aside here. */
   .pl-maptools { max-width: calc(100% - 64px); flex-wrap: nowrap; gap: 12px; }
   .pl-legend-alt { display: none; }
   .rb-face .ic-face { margin-right: 0; color: var(--ink); }
-  .rb tbody th { width: 6.5rem; }
+  .rb tbody th { width: 4.25rem; }
   .rb-slope { grid-template-columns: 30px minmax(28px, 1fr); }
   .rb-detail > td { padding-left: 12px; }
   .ev-src > div { grid-template-columns: 1fr; gap: 2px; }

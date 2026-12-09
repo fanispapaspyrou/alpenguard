@@ -92,6 +92,31 @@ function style(): maplibregl.StyleSpecification {
   } as maplibregl.StyleSpecification;
 }
 
+const overlaps = (a: DOMRect, b: DOMRect, pad = 2) => a.left < b.right + pad && b.left < a.right + pad && a.top < b.bottom + pad && b.top < a.bottom + pad;
+
+/**
+ * Keep labels readable: a flag label that would run off the right edge or under the map controls flips
+ * to the left of its marker, and a report badge that would cover a route or flag label shrinks to a dot.
+ */
+function declutter(container: HTMLElement) {
+  const box = container.getBoundingClientRect();
+  const controls = [...container.querySelectorAll('.maplibregl-ctrl-top-right .maplibregl-ctrl, .maplibregl-ctrl-top-left .maplibregl-ctrl')].map((c) => c.getBoundingClientRect());
+  for (const f of container.querySelectorAll<HTMLElement>('.mk-flag')) {
+    f.classList.remove('is-flip');
+    const label = f.querySelector('.mk-flag-label')?.getBoundingClientRect();
+    if (label && (label.right > box.right - 8 || controls.some((c) => overlaps(label, c)))) f.classList.add('is-flip');
+  }
+  const keep = [...container.querySelectorAll('.mk-flag, .mk-flag-label, .mk-point .mk-label, .mk-tri, .mk-dot')].map((n) => n.getBoundingClientRect());
+  for (const r of container.querySelectorAll<HTMLElement>('.mk-report')) {
+    // Measure the badge at full size around its centre: mid-transition sizes would make it tuck and untuck on every move.
+    const b = r.getBoundingClientRect();
+    const cx = b.left + b.width / 2, cy = b.top + b.height / 2;
+    const rect = new DOMRect(cx - 14, cy - 11, 28, 22);
+    r.classList.remove('is-tucked');
+    if (keep.some((k) => overlaps(rect, k))) r.classList.add('is-tucked');
+  }
+}
+
 function el(cls: string, html: string) { const d = document.createElement('div'); d.className = cls; d.innerHTML = html; return d; }
 
 export const RiskMap = forwardRef<RiskMapHandle, Props>(function RiskMap(
@@ -157,7 +182,7 @@ export const RiskMap = forwardRef<RiskMapHandle, Props>(function RiskMap(
     map.current = m;
     if (import.meta.env.DEV) (window as unknown as { __map: unknown }).__map = m;
     m.scrollZoom.disable(); // until the map is visible, the wheel scrolls the page
-    if (mode === 'demo') m.addControl(new maplibregl.NavigationControl({ visualizePitch: true, showCompass: true }), 'top-right');
+    if (mode === 'demo') m.addControl(new maplibregl.NavigationControl({ visualizePitch: false, showCompass: true }), 'top-right');
     m.on('load', () => {
       m.setTerrain({ source: 'terrain', exaggeration: 1.25 });
       m.getContainer().dataset.ready = '1';
@@ -183,7 +208,11 @@ export const RiskMap = forwardRef<RiskMapHandle, Props>(function RiskMap(
     let reseat = 0;
     const seat = () => { reseat = 0; markers.current.forEach((k) => k.setLngLat(k.getLngLat())); };
     m.on('sourcedata', (e) => { if (e.sourceId === 'terrain' && e.tile && !reseat) reseat = requestAnimationFrame(seat); });
-    m.on('idle', () => { seat(); setSettling(false); });
+    // Labels are checked once per frame at most, while the camera moves and after markers change.
+    let tidy = 0;
+    const scheduleTidy = () => { if (!tidy) tidy = requestAnimationFrame(() => { tidy = 0; declutter(m.getContainer()); }); };
+    m.on('move', scheduleTidy);
+    m.on('idle', () => { seat(); setSettling(false); scheduleTidy(); });
     m.on('mouseenter', 'flag-line', () => { m.getCanvas().style.cursor = 'pointer'; });
     m.on('mouseleave', 'flag-line', () => { m.getCanvas().style.cursor = ''; });
     // Slow orbit on the hero, paused while the visitor handles the map.
@@ -195,7 +224,7 @@ export const RiskMap = forwardRef<RiskMapHandle, Props>(function RiskMap(
     raf = requestAnimationFrame(spin);
     const hold = () => { held = true; };
     m.on('mousedown', hold); m.on('touchstart', hold);
-    return () => { cancelAnimationFrame(raf); cancelAnimationFrame(reseat); m.remove(); map.current = null; setReady(false); setPainted(false); };
+    return () => { cancelAnimationFrame(raf); cancelAnimationFrame(reseat); cancelAnimationFrame(tidy); m.remove(); map.current = null; setReady(false); setPainted(false); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [near]);
 
@@ -237,6 +266,7 @@ export const RiskMap = forwardRef<RiskMapHandle, Props>(function RiskMap(
       n.setAttribute('aria-label', n.title);
       add(r.point, n);
     }
+    requestAnimationFrame(() => declutter(m.getContainer()));
   }, [ready, route, points, alternative, evaluation, reports, selected]);
 
   // The lit stretch changes on every hover, so it has its own source and never rebuilds the markers.

@@ -8,7 +8,7 @@
   <img src="docs/media/mountain.gif" alt="The opening scene: the sample tour's terrain rises as a cloud of points, then the camera moves through the route, the steep slopes, the bulletin and the flagged stretch" width="100%">
 </p>
 
-A student prototype by Fanis Papaspyrou, Anastasis Skourtis, Ioannis Manis and Christos Gkotzamanis.
+A student prototype by Fanis Papaspyrou.
 
 ## What it does
 

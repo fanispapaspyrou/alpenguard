@@ -217,6 +217,11 @@ p { margin: 0; text-wrap: pretty; }
 .mk-flag-label { position: absolute; left: 28px; top: 50%; transform: translateY(-50%); white-space: nowrap; background: var(--ink); color: #fff; padding: 3px 8px; border-radius: 3px; font-weight: 600; }
 .mk-report { display: grid; place-items: center; width: 28px; height: 22px; border-radius: 3px; background: #fff; color: var(--muted); font-size: 0.6875rem; font-weight: 600; box-shadow: 0 0 0 1px rgba(11, 23, 34, 0.25); /* taste-skill-ignore: map marker outline */ }
 .mk-report.is-used { background: var(--ink); color: #fff; box-shadow: 0 0 0 2px #ff9900; /* taste-skill-ignore: map marker outline */ }
+/* Decluttered by RiskMap: a flag label near the right edge or the controls reads to the left; a report badge that
+   would cover a route or flag label shrinks to a dot (its language stays in the title and the accessible name). */
+.mk-flag.is-flip .mk-flag-label { left: auto; right: 28px; }
+.mk-report { transition: width 160ms var(--ease), height 160ms var(--ease); }
+.mk-report.is-tucked { width: 12px; height: 12px; border-radius: 50%; font-size: 0; }
 @keyframes pulse { from { transform: scale(0.6); opacity: 0.9; } to { transform: scale(1.4); opacity: 0; } }
 
 /* ── Product fragments (data-ui): the product's own interface type and conventions ── */
@@ -520,7 +525,7 @@ p { margin: 0; text-wrap: pretty; }
 .rulemap.is-on .r2 circle, .rulemap.is-on .r2 text { transition-delay: 120ms; }
 .rulemap.is-on .r3 circle, .rulemap.is-on .r3 text { transition-delay: 240ms; }
 .core circle { fill: #ff9900; transform-box: fill-box; transform-origin: center; transform: scale(0); transition: transform 700ms var(--ease) 1400ms; }
-.core text { font-size: 13px; font-weight: 700; fill: var(--ink); opacity: 0; transition: opacity 400ms ease 1800ms; }
+.core text { font-size: 13px; font-weight: 600; fill: var(--ink); opacity: 0; transition: opacity 400ms ease 1800ms; }
 .rulemap.is-on .core circle { transform: scale(1); }
 .rulemap.is-on .core text { opacity: 1; }
 
@@ -575,7 +580,7 @@ p { margin: 0; text-wrap: pretty; }
 .b-title { font-size: 0.9375rem; font-weight: 600; line-height: 1.25; max-width: 24ch; }
 .b-sub { font-size: 0.8125rem; color: #5b6570; margin-top: 4px; }
 .b-risk { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; margin: 18px 0 14px; }
-.b-level { display: grid; place-items: center; width: 44px; height: 44px; background: #ff9900; color: #1c2228; font-weight: 700; font-size: 1.375rem; }
+.b-level { display: grid; place-items: center; width: 44px; height: 44px; background: #ff9900; color: #1c2228; font-weight: 600; font-size: 1.375rem; }
 .b-name { font-weight: 600; font-size: 1rem; }
 .obj-bulletin .rose-seg { fill: #dde2e6; stroke: #f6f7f4; }
 .obj-bulletin .rose-seg.on { fill: #ff9900; }
@@ -695,7 +700,7 @@ p { margin: 0; text-wrap: pretty; }
 .ledger small { display: block; margin-top: 4px; font-size: 0.875rem; color: var(--muted); line-height: 1.45; }
 .ledger small .linkish { font-size: inherit; }
 .ledger q { display: block; font-family: var(--serif); font-size: 1.1875rem; line-height: 1.45; quotes: '“' '”'; }
-.ledger .eaws { display: inline-grid; place-items: center; width: 22px; height: 22px; margin-right: 8px; background: #ff9900; color: var(--ink); font-weight: 700; font-size: 0.8125rem; vertical-align: 1px; }
+.ledger .eaws { display: inline-grid; place-items: center; width: 22px; height: 22px; margin-right: 8px; background: #ff9900; color: var(--ink); font-weight: 600; font-size: 0.8125rem; vertical-align: 1px; }
 .ledger-note { font-size: 0.875rem; color: var(--muted); }
 .demo .find-also { font-size: 1rem; line-height: 1.5; max-width: 52ch; }
 @media (max-width: 700px) { .ledger > div { grid-template-columns: 1fr; gap: 2px; } }
