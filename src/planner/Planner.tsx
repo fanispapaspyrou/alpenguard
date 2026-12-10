@@ -55,8 +55,9 @@ const fallbackProfile = (k: Kind) => (k === 'live-sample' ? LIVE_SAMPLE.cachedPr
 const nowLabel = (iso: string) => new Date(iso).toLocaleString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }).replace(' at ', ', ');
 
 export function Planner() {
-  const [kind, setKind] = useState<Kind>('live-sample');
-  const [route, setRoute] = useState<RouteIn>(SAMPLES['live-sample']);
+  // /app/?tour=replay opens the February replay directly (the landing page links to it).
+  const [kind, setKind] = useState<Kind>(() => (new URLSearchParams(location.search).get('tour') === 'replay' ? 'replay' : 'live-sample'));
+  const [route, setRoute] = useState<RouteIn>(() => SAMPLES[kind === 'replay' ? 'replay' : 'live-sample']);
   const mode: Mode = kind === 'replay' ? 'replay' : 'live';
   // Live routes: the day's bulletin loads as soon as the route does, so the conditions line is there before a check.
   const [pre, setPre] = useState<{ coords: number[][]; state: BulletinState } | null>(null);
