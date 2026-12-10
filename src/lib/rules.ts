@@ -26,8 +26,14 @@ export interface Bulletin {
 export interface Report {
   document_id: number; lang: string; author: string; created: string; title: string; conditions: string;
   point: [number, number]; elevation_max: number;
+  /** Live reports only: where to read the original, and on what terms. */
+  url?: string; license?: string; date?: string;
 }
-export interface Interpretation { translation: string; signals: string[] }
+/**
+ * What the AI read in a report. `translation` is an English rendering of the text (test data), or, when `note`
+ * is set, a one-line summary in the model's own words (live reports, whose licence allows no derivatives).
+ */
+export interface Interpretation { translation: string; signals: string[]; note?: boolean }
 
 const inElev = (e: number, el?: Elevation) =>
   (!el?.lowerBound || e >= +el.lowerBound) && (!el?.upperBound || e < +el.upperBound);
@@ -37,6 +43,7 @@ export const hoursBetween = (a: string | Date, b: string | Date) => (new Date(b)
 export interface ReportMatch {
   id: number; lang: string; author: string; title: string; original: string; translation: string;
   signals: string[]; ageHours: number; distance: number; used: boolean; reason: string;
+  note?: boolean; url?: string; license?: string; date?: string;
 }
 export interface Flag {
   id: string; from: number; to: number; elevMin: number; elevMax: number; maxSlope: number; aspect: Aspect8;
@@ -86,7 +93,9 @@ export function evaluate(
     coords: s.map((p) => [p.lon, p.lat] as [number, number]),
     from: s[0].d, to: s.at(-1)!.d, maxSlope: Math.max(...s.map((p) => p.slope)), aspect: dominant(s),
     elevMin: Math.min(...s.map((p) => p.elev)), elevMax: Math.max(...s.map((p) => p.elev)),
-    reason: 'Steep, but outside the aspects and elevations the bulletin names.',
+    reason: bulletin.avalancheProblems.length
+      ? 'Steep, but outside the aspects and elevations the bulletin names.'
+      : 'Steep. No bulletin covers this route today, so aspect and height can’t be held against one.',
   }));
 
   const usedIds = new Set<number>();
@@ -103,7 +112,7 @@ export function evaluate(
       if (distance > RULES.reportRadius) { used = false; reason = `More than ${RULES.reportRadius} m from this stretch.`; }
       else if (ageHours > RULES.reportMaxAge) { used = false; reason = `Older than ${RULES.reportMaxAge} hours.`; }
       else if (!it.signals.length) { used = false; reason = 'No warning signs in the report.'; }
-      return { id: r.document_id, lang: r.lang, author: r.author, title: r.title, original: r.conditions, translation: it.translation, signals: it.signals, ageHours, distance, used, reason };
+      return { id: r.document_id, lang: r.lang, author: r.author, title: r.title, original: r.conditions, translation: it.translation, signals: it.signals, ageHours, distance, used, reason, note: it.note, url: r.url, license: r.license, date: r.date };
     });
     reportsHere.forEach((m) => { allMatches.push(m); if (m.used) usedIds.add(m.id); });
     const used = reportsHere.filter((m) => m.used);
@@ -127,7 +136,7 @@ export function evaluate(
   for (const m of allMatches) if (!usedIds.has(m.id) && !excluded.has(m.id)) excluded.set(m.id, m);
   if (!flags.length) for (const r of reports) {
     const it = ai[String(r.document_id)];
-    excluded.set(r.document_id, { id: r.document_id, lang: r.lang, author: r.author, title: r.title, original: r.conditions, translation: it?.translation ?? r.conditions, signals: it?.signals ?? [], ageHours: hoursBetween(r.created, now), distance: NaN, used: false, reason: 'No flagged stretch to attach it to.' });
+    excluded.set(r.document_id, { id: r.document_id, lang: r.lang, author: r.author, title: r.title, original: r.conditions, translation: it?.translation ?? r.conditions, signals: it?.signals ?? [], ageHours: hoursBetween(r.created, now), distance: NaN, used: false, reason: 'No flagged stretch to attach it to.', note: it?.note, url: r.url, license: r.license, date: r.date });
   }
   return { flags, noted, excludedReports: [...excluded.values()], rules: RULES, analysedAt: new Date(now).toISOString() };
 }

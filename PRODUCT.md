@@ -7,7 +7,7 @@
 web
 
 ## Stack
-Delegated, agreed in planning: Vite + React + TypeScript, MapLibre GL JS with AWS Terrarium elevation tiles, OpenFreeMap basemap, GSAP ScrollTrigger, Vitest. Static site with no backend. AI output is cached (no API key), loaded through a client module that a serverless Claude call could replace later.
+Delegated, agreed in planning: Vite + React + TypeScript, MapLibre GL JS with AWS Terrarium elevation tiles, OpenFreeMap basemap, GSAP ScrollTrigger, Vitest. The landing page is a static site with cached AI output. The route planner (/app/) adds three Vercel functions in api/: the Swiss SLF bulletin, Camptocamp outings, and Claude Haiku 5.5 reading each outing. No other services; the CDN cache and a Claude Console spend limit keep costs down.
 
 ## Users
 Ski tourers, winter mountaineers and snowshoers who go into snowy mountains away from groomed pistes. They plan a tour the evening before, usually alone at a laptop or phone, juggling the avalanche bulletin, a slope map and climber reports in other languages. Secondary: their family and friends, who receive the alert, and mountain clubs or guides preparing group outings.
@@ -30,7 +30,9 @@ Other tools each cover one piece (White Risk, Skitourenguru, Strata: bulletin an
 ## Capabilities and Constraints
 - AI interprets language only (voice plan, translating and extracting hazards from reports). Clear, auditable rules decide which points are flagged (slope ≥30°, aspect and elevation compared with the bulletin).
 - The timer is deliberately simple and independent of AI. The alert never depends on a language model. It runs on the server, so a dead phone battery or lost signal does not stop it.
-- In this demo: test data, cached AI output, a simulated timer. Nothing is actually sent.
+- On the landing page and in the planner's replay: test data, cached AI output, a simulated timer. Nothing is actually sent.
+- In the planner's live mode: today's SLF bulletin (Switzerland only), Camptocamp outings from the last 2 days, read by Claude Haiku 5.5. Live sample tour: Pointe de Drône, north side, from Bourg-Saint-Bernard (Valais). Outside Switzerland, steep ground is listed but nothing is flagged, because there is no bulletin to compare against.
+- Camptocamp outings are CC BY-NC-ND: the page shows the author's words unchanged, with the AI's extracted facts and a one-line summary beside them, never a translation.
 
 ## Brand Commitments
 - Name: AlpenGuard. Language of the site: English.

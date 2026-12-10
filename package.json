@@ -8,10 +8,11 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
-    "test": "vitest run src",
+    "test": "vitest run src api",
     "data": "node scripts/route.mjs && node scripts/export.mjs && node scripts/profile.mjs"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.19.0",
     "@huggingface/transformers": "^4.3.2",
     "@tmcw/togeojson": "^7.1.3",
     "@turf/turf": "^7.4.0",
