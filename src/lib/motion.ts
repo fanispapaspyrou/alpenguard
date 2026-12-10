@@ -20,7 +20,7 @@ export function useMotion() {
     // Entrances: within each section, heading → text → pictures, 70 ms apart.
     // Parts of sections below the first screen start hidden, so the first thing a reader sees is the fade
     // (never a heading that shows, vanishes, then fades back). Sections already on screen are left alone.
-    const PARTS = 'h2, .reveal, .demo-head p, .step, .limits-photo, .limits-text .lead, .faq-list';
+    const PARTS = 'h2, .reveal, .limits-photo, .limits-text .lead, .faq-list';
     const sections = gsap.utils.toArray<HTMLElement>('main section:not(.pm):not(.waits)')
       .filter((s) => s.getBoundingClientRect().top > window.innerHeight);
     sections.forEach((s) => gsap.set(s.querySelectorAll(PARTS), { opacity: 0, y: 24 }));
