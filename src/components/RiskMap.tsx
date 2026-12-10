@@ -253,7 +253,7 @@ export const RiskMap = forwardRef<RiskMapHandle, Props>(function RiskMap(
     }
     for (const f of evaluation?.flags ?? []) {
       const n = el('mk mk-flag' + (selected === f.id ? ' is-selected' : ''), `<span class="mk-pulse"></span><span class="mk-flag-label">km ${(f.from / 1000).toFixed(2)}–${(f.to / 1000).toFixed(2)}</span>`);
-      n.setAttribute('role', 'button'); n.setAttribute('tabindex', '0'); n.setAttribute('aria-label', `Flagged stretch, km ${(f.from / 1000).toFixed(1)}`);
+      n.setAttribute('role', 'button'); n.setAttribute('tabindex', '0'); n.setAttribute('aria-label', `km ${(f.from / 1000).toFixed(2)}–${(f.to / 1000).toFixed(2)}, flagged stretch`);
       n.addEventListener('click', () => selectRef.current?.(f.id));
       n.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') selectRef.current?.(f.id); });
       add(f.center, n);

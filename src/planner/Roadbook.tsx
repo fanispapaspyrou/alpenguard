@@ -40,7 +40,12 @@ function RuleMarks({ met, flagged }: { met: Met; flagged: boolean }) {
 }
 
 /** Why a stretch is flagged: each rule it met, then the three sources with their age. */
-function Evidence({ flag }: { flag: Flag }) {
+/** Where the evidence came from: live sources, or the replay's test data. */
+export interface Provenance { live: boolean; model?: string }
+
+const dayName = (iso: string) => new Date(`${iso}T12:00:00`).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+
+function Evidence({ flag, from }: { flag: Flag; from: Provenance }) {
   const [orig, setOrig] = useState(false);
   const r = flag.reports[0];
   const b = flag.bulletin;
@@ -63,12 +68,24 @@ function Evidence({ flag }: { flag: Flag }) {
           <dd>
             <span className="ev-danger"><b className={`lvl lvl-${b.danger}`}>{b.danger}</b> {DANGER_NAME[b.danger - 1]}.</span>{' '}
             {problemName(b.problem)}. {b.comment}
-            <small><span className="src src-test">Test data</span> {b.region} bulletin, issued {hrs(b.ageHours)} before the check.</small>
+            <small>{from.live ? <><span className="src src-live">Live</span> SLF bulletin for {b.region}, issued {hrs(b.ageHours)} before the check.</> : <><span className="src src-test">Test data</span> {b.region} bulletin, issued {hrs(b.ageHours)} before the check.</>}</small>
           </dd>
         </div>
         <div>
           <dt>Climbers</dt>
-          {r ? (
+          {r && r.note ? (
+            <dd>
+              {/* Live outings are CC BY-NC-ND: the author's words stay as written, with the AI's summary beside them. */}
+              <q lang={r.lang}>{r.original}</q>
+              {r.signals.length > 0 && <span className="ev-signals">{r.signals.map((s) => <span key={s}>{s}</span>)}</span>}
+              <p className="ev-note"><b>AI summary.</b> {r.translation}</p>
+              <small>
+                <span className="src src-live">Live</span> {r.author} on Camptocamp, in {langName(r.lang)}, {r.date ? dayName(r.date) : `${hrs(r.ageHours)} old`}.
+                {' '}{r.url && <a href={r.url} target="_blank" rel="noreferrer">Read the original</a>}{r.license ? ` (${r.license.replace(/-/g, ' ').replace('CC BY NC ND', 'CC BY-NC-ND')})` : ''}.
+                {' '}Read by {from.model === 'claude-haiku-5-5' ? 'Claude Haiku 5.5' : 'AI'}.
+              </small>
+            </dd>
+          ) : r ? (
             <dd>
               <q lang={orig ? r.lang : 'en'}>{orig ? r.original : r.translation}</q>
               {r.signals.length > 0 && <span className="ev-signals">{r.signals.map((s) => <span key={s}>{s}</span>)}</span>}
@@ -88,8 +105,9 @@ function Evidence({ flag }: { flag: Flag }) {
 interface Props {
   rows: RoadbookRow[];
   ev: Evaluation;
-  /** What the bulletin names, to explain why a steep stretch is not flagged. */
-  named: { aspects: string[]; above?: number };
+  /** What the bulletin names, to explain why a steep stretch is not flagged. Null when no bulletin covers the route. */
+  named: { aspects: string[]; above?: number } | null;
+  from: Provenance;
   selected: string | null;
   open: string | null;
   /** A row picked elsewhere (the profile, the map, the verdict) to bring into view. */
@@ -98,7 +116,7 @@ interface Props {
   onHover: (row: RoadbookRow | null) => void;
 }
 
-export function Roadbook({ rows, ev, named, selected, open, reveal, onSelect, onHover }: Props) {
+export function Roadbook({ rows, ev, named, from, selected, open, reveal, onSelect, onHover }: Props) {
   const refs = useRef(new Map<string, HTMLTableRowElement>());
   // A row picked on the profile, the map or the verdict scrolls into view in the table.
   useEffect(() => {
@@ -127,7 +145,7 @@ export function Roadbook({ rows, ev, named, selected, open, reveal, onSelect, on
                   <button type="button" className="rb-km" onFocus={() => onHover(r)} onBlur={() => onHover(null)}
                     onClick={(e) => { e.stopPropagation(); onSelect(r); }}
                     aria-expanded={expandable ? isOpen : undefined} aria-controls={isOpen ? `ev-${r.key}` : undefined}
-                    aria-label={`km ${km(r.from)} to ${km(r.to)}${r.kind === 'flag' ? ', flagged' : r.kind === 'steep' ? ', steep, not flagged' : ''}`}>
+                    aria-label={`${km(r.from)}–${km(r.to)} km${r.kind === 'flag' ? ', flagged' : r.kind === 'steep' ? ', steep, not flagged' : ''}`}>
                     {expandable && <IconChevron />}
                     <span>{km(r.from)}<span className="rb-to">–{km(r.to)}</span></span>
                   </button>
@@ -145,9 +163,12 @@ export function Roadbook({ rows, ev, named, selected, open, reveal, onSelect, on
               {expandable && isOpen && (
                 <tr className={`rb-detail is-${r.kind}`} id={`ev-${r.key}`}>
                   <td colSpan={6}>
-                    {flag ? <Evidence flag={flag} /> : (
+                    {flag ? <Evidence flag={flag} from={from} /> : (
                       <p className="rb-steep-note">
-                        Up to {Math.round(r.maxSlope)}° facing {dirName(r.aspect)}, {fmt(r.elevMin)}–{fmt(r.elevMax)} m. The bulletin names {listOf(named.aspects.map(dirName))} slopes{named.above != null ? ` above ${fmt(named.above)} m` : ''}, and this stretch is outside them, so the rules stay quiet. It is still steep.
+                        Up to {Math.round(r.maxSlope)}° facing {dirName(r.aspect)}, {fmt(r.elevMin)}–{fmt(r.elevMax)} m.{' '}
+                        {named
+                          ? <>The bulletin names {named.aspects.length ? listOf(named.aspects.map(dirName)) : 'no particular'} slopes{named.above != null ? ` above ${fmt(named.above)} m` : ''}, and this stretch is outside them, so the rules stay quiet. It is still steep.</>
+                          : <>No bulletin covers this route today, so the rules can’t hold it against one. It is steep: judge it on the day.</>}
                       </p>
                     )}
                   </td>

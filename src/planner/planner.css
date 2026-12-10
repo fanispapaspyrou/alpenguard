@@ -50,6 +50,7 @@ body.is-planner input, body.is-planner textarea { caret-color: var(--accent); }
 .src-live { color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
 .src-test { color: var(--ink); background: var(--surface); }
 .src-cached { color: var(--muted); box-shadow: inset 0 0 0 1px var(--surface-2); background: var(--paper); }
+.src-error { color: var(--error); box-shadow: inset 0 0 0 1px var(--error); }
 
 /* EAWS level box: number, name next to it, the scale's own colour. Never colour alone. */
 .lvl { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: var(--p-radius); font-weight: 600; font-size: var(--t-xs); color: var(--ink); }
@@ -190,6 +191,14 @@ body.is-planner input, body.is-planner textarea { caret-color: var(--accent); }
 .ev-src small { display: block; margin-top: 6px; font-size: var(--t-sm); color: var(--muted); line-height: 1.6; }
 .ev-src q { display: block; font-family: var(--serif); font-size: var(--t-md); line-height: 1.45; quotes: '“' '”'; }
 .ev-signals { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.ev-note { font-size: var(--t-base); color: var(--ink); margin-top: 10px; line-height: 1.5; }
+.ev-note b { font-weight: 600; }
+/* The live check's progress: one line per source, ticked off as it lands. */
+.pl-steps { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 6px; font-size: var(--t-base); color: var(--muted); }
+.pl-steps li { display: flex; gap: 10px; align-items: baseline; }
+.pl-steps li::before { content: ''; flex: none; width: 8px; height: 8px; border-radius: 1px; box-shadow: inset 0 0 0 1px var(--neutral-bar); transform: translateY(-1px); }
+.pl-steps li.is-done { color: var(--ink); }
+.pl-steps li.is-done::before { background: var(--accent); box-shadow: none; }
 .ev-signals span { font-size: var(--t-xs); font-weight: 500; padding: 1px 8px; border-radius: var(--p-radius); background: var(--paper); color: var(--flag-ink); box-shadow: inset 0 0 0 1px var(--flag-band); }
 
 /* ── The ground: map, then the profile docked under it ── */

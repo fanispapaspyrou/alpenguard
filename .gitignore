@@ -28,3 +28,8 @@ dist-ssr
 .taste-skill/inspect/
 .ui-check/
 .impeccable/review/
+
+# Secrets
+.env
+.env.*
+!.env.example
